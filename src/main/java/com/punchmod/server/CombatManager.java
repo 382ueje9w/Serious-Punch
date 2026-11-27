@@ -137,7 +137,7 @@ public final class CombatManager {
 		s.nextM1 = t + M1_DELAY;
 		if (t - s.lastM1 > COMBO_RESET) s.combo = 0;
 		s.lastM1 = t;
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 
 		// 3 punches, jump, 4th M1 = downward foot slam
 		if (s.combo == 3 && !p.onGround()) {
@@ -163,7 +163,7 @@ public final class CombatManager {
 		Vec3 d = t.position().subtract(p.position()).multiply(1, 0, 1);
 		d = d.lengthSqr() < 1e-4 ? p.getLookAngle().multiply(1, 0, 1) : d.normalize();
 		t.setDeltaMovement(d.x * 1.9, 0.75, d.z * 1.9);
-		t.hurtMarked = true;
+		Util.sync(t);
 		t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 4));
 		t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 2));
 		ServerLevel lv = (ServerLevel) p.level();
@@ -174,11 +174,11 @@ public final class CombatManager {
 	private static void footSlam(ServerPlayer p) {
 		LivingEntity target = nearest(p, REACH + 1, 0.0);
 		p.setDeltaMovement(p.getDeltaMovement().x, -1.6, p.getDeltaMovement().z);
-		p.hurtMarked = true;
+		Util.sync(p);
 		if (target != null) {
 			hit(p, target, 5f, 0.2, -1.2);
 			target.setDeltaMovement(0, -1.5, 0);
-			target.hurtMarked = true;
+			Util.sync(target);
 			ServerLevel lv = (ServerLevel) p.level();
 			lv.sendParticles(ParticleTypes.POOF, target.getX(), target.getY(), target.getZ(), 20, .5, .1, .5, .1);
 			lv.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + .3, target.getZ(), 15, .4, .1, .4, .3);
@@ -196,7 +196,7 @@ public final class CombatManager {
 	}
 
 	private static void normalMove(ServerPlayer p, int slot) {
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 		switch (slot) {
 			case 0 -> { // Normal Punch
 				lunge(p, 0.5);
@@ -205,9 +205,9 @@ public final class CombatManager {
 			}
 			case 1 -> { // Consecutive Punches
 				for (int i = 0; i < 10; i++) later(p, i * 2, () -> {
-					p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+					p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 					LivingEntity x = nearest(p, REACH + 0.8, 0.2);
-					if (x != null) { hit(p, x, 1.6f, 0.05, 0.0); burst(p, x, 4); x.setDeltaMovement(x.getDeltaMovement().multiply(0.2, 1, 0.2)); x.hurtMarked = true; }
+					if (x != null) { hit(p, x, 1.6f, 0.05, 0.0); burst(p, x, 4); x.setDeltaMovement(x.getDeltaMovement().multiply(0.2, 1, 0.2)); Util.sync(x); }
 					lunge(p, 0.12);
 				});
 			}
@@ -219,7 +219,7 @@ public final class CombatManager {
 			case 3 -> { // Uppercut
 				LivingEntity x = nearest(p, REACH + 0.5, 0.3);
 				p.setDeltaMovement(p.getDeltaMovement().x, 0.7, p.getDeltaMovement().z);
-				p.hurtMarked = true;
+				Util.sync(p);
 				if (x != null) {
 					hit(p, x, 5f, 0.1, 1.1);
 					((ServerLevel) p.level()).sendParticles(ParticleTypes.SWEEP_ATTACK, x.getX(), x.getY() + 1, x.getZ(), 1, 0, 0, 0, 0);
@@ -243,7 +243,7 @@ public final class CombatManager {
 			default -> fwd;
 		};
 		p.setDeltaMovement(d.x * 1.5, 0.12, d.z * 1.5);
-		p.hurtMarked = true;
+		Util.sync(p);
 		((ServerLevel) p.level()).sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + .2, p.getZ(), 10, .3, .1, .3, .02);
 	}
 
@@ -282,7 +282,7 @@ public final class CombatManager {
 		p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, a.position());
 		hit(p, a, 25f, 0, 0);
 		a.setDeltaMovement(d.normalize().scale(3.0).add(0, 0.9, 0));
-		a.hurtMarked = true;
+		Util.sync(a);
 		ServerLevel lv = (ServerLevel) p.level();
 		lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, a.getX(), a.getY() + 1, a.getZ(), 1, 0, 0, 0, 0);
 		lv.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, a.getX(), a.getY() + 1, a.getZ(), 40, .5, .8, .5, .2);
@@ -295,11 +295,11 @@ public final class CombatManager {
 		for (int i = 0; i < 16; i++) {
 			final int n = i;
 			later(p, 20 + i * 3, () -> {
-				p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+				p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 				for (LivingEntity e : around(p, 5.5)) {
 					hit(p, e, 2f, 0, 0);
 					e.setDeltaMovement(e.getDeltaMovement().multiply(0.1, 0.1, 0.1).add(0, 0.05, 0));
-					e.hurtMarked = true;
+					Util.sync(e);
 				}
 				double ang = n * 2.4;
 				lv.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX() + Math.cos(ang) * 2, p.getY() + 1 + (n % 3) * .4, p.getZ() + Math.sin(ang) * 2, 1, 0, 0, 0, 0);
@@ -310,7 +310,7 @@ public final class CombatManager {
 			for (LivingEntity e : around(p, 5.5)) {
 				Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1).normalize();
 				hit(p, e, 5f, 0, 0);
-				e.setDeltaMovement(d.x * 2, 0.6, d.z * 2); e.hurtMarked = true;
+				e.setDeltaMovement(d.x * 2, 0.6, d.z * 2); Util.sync(e);
 			}
 			lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
 		});
@@ -323,13 +323,13 @@ public final class CombatManager {
 		later(p, 10, () -> lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 40, .5, .8, .5, .4));
 		later(p, 35, () -> {
 			Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
-			p.setDeltaMovement(look.x * 1.8, 0.1, look.z * 1.8); p.hurtMarked = true;
-			p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+			p.setDeltaMovement(look.x * 1.8, 0.1, look.z * 1.8); Util.sync(p);
+			p.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 			LivingEntity x = nearest(p, 6, 0.2);
 			if (x != null) {
 				hit(p, x, 40f, 0, 0);
 				Vec3 d = x.position().subtract(p.position()).multiply(1, 0, 1).normalize();
-				x.setDeltaMovement(d.x * 4, 0.9, d.z * 4); x.hurtMarked = true;
+				x.setDeltaMovement(d.x * 4, 0.9, d.z * 4); Util.sync(x);
 				lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x.getX(), x.getY() + 1, x.getZ(), 3, .5, .5, .5, 0);
 				lv.sendParticles(ParticleTypes.CLOUD, x.getX(), x.getY() + .5, x.getZ(), 80, 2, .3, 2, .6);
 			}
@@ -345,7 +345,7 @@ public final class CombatManager {
 				hit(p, e, 8f, 0, 0);
 				Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
 				d = d.lengthSqr() < 1e-3 ? new Vec3(0, 0, 0) : d.normalize();
-				e.setDeltaMovement(d.x * 0.8, 1.5, d.z * 0.8); e.hurtMarked = true;
+				e.setDeltaMovement(d.x * 0.8, 1.5, d.z * 0.8); Util.sync(e);
 			}
 			for (int i = 0; i < 32; i++) {
 				double a = i / 32.0 * Math.PI * 2;
@@ -358,13 +358,13 @@ public final class CombatManager {
 	// ---- helpers ------------------------------------------------------------------------
 	private static void hit(ServerPlayer p, LivingEntity t, float dmg, double kbH, double kbV) {
 		ServerLevel lv = (ServerLevel) p.level();
-		t.invulnerableTime = 0;                                   // allow rapid multi-hits
+		Util.resetIFrames(t);                                   // allow rapid multi-hits
 		t.hurtServer(lv, lv.damageSources().playerAttack(p), dmg);
 		if (kbH != 0 || kbV != 0) {
 			Vec3 d = t.position().subtract(p.position()).multiply(1, 0, 1);
 			d = d.lengthSqr() < 1e-4 ? p.getLookAngle().multiply(1, 0, 1) : d.normalize();
 			t.setDeltaMovement(d.x * kbH, kbV, d.z * kbH);
-			t.hurtMarked = true;
+			Util.sync(t);
 		}
 	}
 
@@ -378,7 +378,7 @@ public final class CombatManager {
 		look = look.normalize().scale(power);
 		Vec3 v = p.getDeltaMovement();
 		p.setDeltaMovement(v.x + look.x, v.y, v.z + look.z);
-		p.hurtMarked = true;
+		Util.sync(p);
 	}
 
 	/** Closest living entity in front of the player. minDot: 1 = dead ahead, 0 = anything in front half-plane. */

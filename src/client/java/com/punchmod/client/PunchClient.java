@@ -43,7 +43,7 @@ public class PunchClient implements ClientModInitializer {
 		kAwaken = key("awaken", GLFW.GLFW_KEY_G);
 
 		ClientPlayNetworking.registerGlobalReceiver(StatePayload.TYPE, (p, ctx) -> state = p);
-		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> { cutType = p.type(); cutTicks = cutMax = p.duration(); });
+		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (p, ctx) -> { cutType = p.kind(); cutTicks = cutMax = p.duration(); });
 
 		ClientTickEvents.END_CLIENT_TICK.register(PunchClient::tick);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, PunchMod.id("combat_hud"), PunchHud::render);

@@ -16,9 +16,9 @@ public class PunchMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		PayloadTypeRegistry.playC2S().register(Payloads.ActionPayload.TYPE, Payloads.ActionPayload.CODEC);
-		PayloadTypeRegistry.playS2C().register(Payloads.StatePayload.TYPE, Payloads.StatePayload.CODEC);
-		PayloadTypeRegistry.playS2C().register(Payloads.FxPayload.TYPE, Payloads.FxPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Payloads.ActionPayload.TYPE, Payloads.ActionPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Payloads.StatePayload.TYPE, Payloads.StatePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Payloads.FxPayload.TYPE, Payloads.FxPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.ActionPayload.TYPE,
 				(payload, ctx) -> ctx.server().execute(() -> CombatManager.handle(ctx.player(), payload.action())));

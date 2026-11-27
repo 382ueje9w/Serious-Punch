@@ -42,7 +42,7 @@ public final class Payloads {
 	}
 
 	/** Server -> client: play a cutscene / screen effect. */
-	public record FxPayload(int type, int duration) implements CustomPacketPayload {
+	public record FxPayload(int kind, int duration) implements CustomPacketPayload {
 		public static final int AWAKEN = 1, OMNI = 2, SERIOUS = 3, TABLE_FLIP = 4,
 				DEATH_COUNTER = 5, COUNTER_HIT = 6, RAGDOLL_HIT = 7;
 		public static final Type<FxPayload> TYPE = new Type<>(PunchMod.id("fx"));
@@ -50,7 +50,7 @@ public final class Payloads {
 				CustomPacketPayload.codec(FxPayload::write, FxPayload::new);
 
 		public FxPayload(RegistryFriendlyByteBuf b) { this(b.readVarInt(), b.readVarInt()); }
-		private void write(RegistryFriendlyByteBuf b) { b.writeVarInt(type); b.writeVarInt(duration); }
+		private void write(RegistryFriendlyByteBuf b) { b.writeVarInt(kind); b.writeVarInt(duration); }
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 }
