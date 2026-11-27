@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "punchmod",
+  "version": "${version}",
+  "name": "Serious Punch Combat",
+  "description": "Roblox-style fighting system: M1 combos, 4 moves, dashes, block, and an awakening ultimate with cutscenes. Active only in third person.",
+  "authors": ["You"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.punchmod.PunchMod"],
+    "client": ["com.punchmod.client.PunchClient"]
+  },
+  "mixins": [
+    { "config": "punchmod.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
